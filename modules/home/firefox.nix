@@ -9,6 +9,10 @@ _: {
       c = config.colors;
     in
     {
+      home.sessionVariables.MOZ_CRASHREPORTER_NO_REPORT = "1";
+      systemd.user.sessionVariables.MOZ_CRASHREPORTER_NO_REPORT =
+        config.home.sessionVariables.MOZ_CRASHREPORTER_NO_REPORT;
+
       programs.firefox = {
         enable = true;
         configPath = "${config.xdg.configHome}/mozilla/firefox";

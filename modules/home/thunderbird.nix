@@ -29,6 +29,7 @@ _: {
           "toolkit.telemetry.updatePing.enabled" = false;
           "toolkit.telemetry.bhrPing.enabled" = false;
           "toolkit.telemetry.firstShutdownPing.enabled" = false;
+          "browser.crashReports.unsubmittedCheck.autoSubmit2" = false;
           "breakpad.reportURL" = "";
 
           "mail.inappnotifications.enabled" = false;

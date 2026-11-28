@@ -17,6 +17,11 @@ _: {
           check_for_update_on_startup = false;
           analytics.enabled = false;
           feedback.enabled = false;
+          otel = {
+            exporter = "none";
+            trace_exporter = "none";
+            metrics_exporter = "none";
+          };
           approvals_reviewer = "auto_review";
           shell_environment_policy.set = import ../claude-code/_agent-git-env.nix "${cc}/hooks/agent_git.py";
         };

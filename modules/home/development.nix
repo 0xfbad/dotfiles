@@ -3,10 +3,12 @@ _: {
     home.sessionVariables = {
       ASTRO_TELEMETRY_DISABLED = "1";
       DOTNET_CLI_TELEMETRY_OPTOUT = "1";
+      LANGSMITH_OTEL_ENABLED = "false";
       LANGSMITH_TRACING = "false";
       LANGSMITH_TRACING_V2 = "false";
       NEXT_TELEMETRY_DISABLED = "1";
       POWERSHELL_TELEMETRY_OPTOUT = "1";
+      WANDB_ERROR_REPORTING = "false";
       WANDB_MODE = "disabled";
     };
 

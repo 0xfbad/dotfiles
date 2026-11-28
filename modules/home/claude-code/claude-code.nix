@@ -104,6 +104,7 @@ _: {
 
           env = {
             # no CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC, it disables /remote-control
+            CLAUDE_CODE_ENABLE_TELEMETRY = "0";
             DISABLE_ERROR_REPORTING = "1";
             DISABLE_TELEMETRY = "1";
             DISABLE_UPDATES = "1";
