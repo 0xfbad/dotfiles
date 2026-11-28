@@ -11,6 +11,7 @@ _: {
 
       networking.networkmanager.dns = lib.mkForce "none"; # the resolved module sets systemd-resolved, dhcp resolvers would bypass dnscrypt
       networking.networkmanager.settings.main.systemd-resolved = false; # dns=none still forwards dhcp resolvers to resolved
+      networking.networkmanager.settings.connectivity.enabled = false;
       networking.nameservers = [
         "127.0.0.1"
         "::1"
