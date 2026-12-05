@@ -24,6 +24,37 @@
           printf 'rpc-secret=%s\n' "$(cat ${aria2Secret})"
         } > "$RUNTIME_DIRECTORY/aria2.conf"
       '';
+
+      remmina = pkgs.remmina.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace src/remmina.c --replace-fail "remmina_info_schedule();" ""
+        '';
+      });
+
+      ultralyticsTelemetryOff = pkgs.writeShellApplication {
+        name = "ultralytics-telemetry-off";
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.jq
+        ];
+        text = ''
+          settings=$1
+
+          if [ ! -f "$settings" ] || [ -L "$settings" ]; then
+            exit 0
+          fi
+
+          if ! jq -e '.sync == true' "$settings" >/dev/null; then
+            exit 0
+          fi
+
+          updated=$(mktemp "$settings.XXXXXXXX")
+          trap 'rm -f -- "$updated"' EXIT
+          jq '.sync = false' "$settings" > "$updated"
+          chmod --reference="$settings" "$updated"
+          mv -T -- "$updated" "$settings"
+        '';
+      };
     in
     {
       imports = [
@@ -122,6 +153,15 @@
       '';
 
       services.awww.enable = true;
+
+      home.activation.ultralyticsTelemetry = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        run ${lib.getExe ultralyticsTelemetryOff} ${lib.escapeShellArg "${toString config.xdg.configHome}/Ultralytics/settings.json"}
+      '';
+
+      xdg.configFile."KDE/UserFeedback.conf".text = ''
+        [UserFeedback]
+        Enabled=false
+      '';
 
       home.packages = with pkgs; [
         torsocks # routes a program through tor
