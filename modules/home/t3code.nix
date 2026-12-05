@@ -6,6 +6,22 @@ _: {
       ...
     }:
     let
+      telemetryEnvironment = {
+        T3CODE_OTEL_SDK_DISABLED = "true";
+        T3CODE_TELEMETRY_ENABLED = "false";
+      };
+
+      t3codeUnwrapped = pkgs.t3code.unwrapped.overrideAttrs (old: {
+        postPatch = old.postPatch + ''
+          substituteInPlace apps/server/src/telemetry/Identify.ts \
+            --replace-fail '  const codexTokens = yield* readJsonIdentityFile(' '  const environment = yield* HostProcess.Environment;
+            if (environment.T3CODE_TELEMETRY_ENABLED === "false") {
+              return { codexTokens: Option.none(), claudeJson: Option.none() };
+            }
+            const codexTokens = yield* readJsonIdentityFile('
+        '';
+      });
+
       # TEMP sdk sessions read code mode only from the env block of --settings, drop once t3 code turns code mode on itself
       claude = pkgs.writeShellApplication {
         name = "claude";
@@ -46,18 +62,31 @@ _: {
       };
     in
     {
-      home.sessionVariables.T3CODE_TELEMETRY_ENABLED = "false";
-      systemd.user.sessionVariables.T3CODE_TELEMETRY_ENABLED =
-        config.home.sessionVariables.T3CODE_TELEMETRY_ENABLED;
+      home.sessionVariables = telemetryEnvironment;
+      systemd.user.sessionVariables = telemetryEnvironment;
 
       programs.t3code = {
         enable = true;
-        package = pkgs.t3code.override {
-          enableClaude = true;
-          claude-code = claude;
-          codex = config.programs.codex.package;
-          enableJujutsu = true;
-        };
+        package =
+          (pkgs.t3code.override {
+            enableClaude = true;
+            claude-code = claude;
+            codex = config.programs.codex.package;
+            enableJujutsu = true;
+            t3code-unwrapped = t3codeUnwrapped;
+          }).overrideAttrs
+            (old: {
+              buildCommand = old.buildCommand + ''
+                telemetryArgs=(
+                  --set T3CODE_OTEL_SDK_DISABLED "${telemetryEnvironment.T3CODE_OTEL_SDK_DISABLED}"
+                  --set T3CODE_TELEMETRY_ENABLED "${telemetryEnvironment.T3CODE_TELEMETRY_ENABLED}"
+                )
+
+                wrapProgram "$out/bin/t3" "''${telemetryArgs[@]}"
+                wrapProgram "$out/bin/t3code-desktop" "''${telemetryArgs[@]}" \
+                  --set T3CODE_DESKTOP_LAUNCHER_PATH "$out/bin/t3code-desktop"
+              '';
+            });
       };
     };
 }
