@@ -1,20 +1,58 @@
 _: {
   flake.modules.homeManager.codex =
-    { config, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       dots = "${config.home.homeDirectory}/dotfiles";
       cc = "${dots}/modules/home/claude-code";
+
+      codex = pkgs.writeShellApplication {
+        name = "codex";
+        text = ''
+          exec "$HOME/.local/bin/codex" "$@"
+        '';
+      };
+
+      codex-update = pkgs.writeShellApplication {
+        name = "codex-update";
+        runtimeInputs = with pkgs; [
+          coreutils
+          curl
+          findutils
+          gawk
+          gnugrep
+          gnused
+          gnutar
+          gzip
+        ];
+        text = ''
+          # the installer appends to a shell profile when its bin directory is not in PATH
+          export PATH="$HOME/.local/bin:$PATH"
+
+          curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
+        '';
+      };
     in
     {
+      home.packages = [ codex ];
+
+      xdg.dataFile."update.d/codex".source = lib.getExe codex-update;
+
       home.file.".codex/AGENTS.md".source = config.lib.file.mkOutOfStoreSymlink "${cc}/CLAUDE.md";
       home.file.".agents/skills".source = config.lib.file.mkOutOfStoreSymlink "${cc}/skills";
 
       programs.codex = {
         enable = true;
+        package = null;
         mutableSettings = true; # the tui and t3 also write config.toml
 
         settings = {
           check_for_update_on_startup = false;
+          features.daemon_auto_start = false; # the daemon updates codex by itself, nixpkgs patched it off
           analytics.enabled = false;
           feedback.enabled = false;
           otel = {

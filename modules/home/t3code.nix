@@ -57,7 +57,7 @@ _: {
                 ;;
             esac
           done
-          exec ${config.programs.claude-code.finalPackage}/bin/claude "''${args[@]}"
+          exec ${config.home.profileDirectory}/bin/claude "''${args[@]}"
         '';
       };
     in
@@ -71,7 +71,7 @@ _: {
           (pkgs.t3code.override {
             enableClaude = true;
             claude-code = claude;
-            codex = config.programs.codex.package;
+            enableCodex = false;
             enableJujutsu = true;
             t3code-unwrapped = t3codeUnwrapped;
           }).overrideAttrs

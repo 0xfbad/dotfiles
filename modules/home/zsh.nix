@@ -98,7 +98,7 @@ _: {
             open = "xdg-open";
             lint = "nix flake check ~/dotfiles";
             rebuild = "nix flake check ~/dotfiles && nh os switch";
-            update = "nix flake update --flake ~/dotfiles && nix flake update --flake ~/dotfiles/dev && nix flake check ~/dotfiles && nh os switch";
+            update = "nix flake update --flake ~/dotfiles && nix flake update --flake ~/dotfiles/dev && nix flake check ~/dotfiles && nh os switch && for updater in ~/.local/share/update.d/*; do $updater; done";
             gc = "nh clean all --keep 3 --keep-since 7d";
             cc = "claude --dangerously-skip-permissions";
             qalc = "qalc -s 'autocalc' -s 'decimal comma off'";

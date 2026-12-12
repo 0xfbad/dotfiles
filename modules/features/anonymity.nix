@@ -1,5 +1,5 @@
 _: {
-  flake.modules.nixos.anonymity = _: {
+  flake.modules.nixos.anonymity = { pkgs, ... }: {
     services.tor = {
       enable = true;
       client.enable = true;
@@ -39,6 +39,12 @@ _: {
           ];
         };
         require_dnssec = true;
+
+        # agy analytics and updater
+        blocked_names.blocked_names_file = pkgs.writeText "blocked-names.txt" ''
+          =play.googleapis.com
+          =antigravity-cli-auto-updater-974169037036.us-central1.run.app
+        '';
 
         # sources replaces the whole default table
         sources = {
