@@ -8,14 +8,17 @@ _: {
     }:
     let
       c = config.colors;
+
       tui = cmd: "${lib.getExe pkgs.wezterm} start --class floating-term -- ${cmd}";
       btTui = tui (lib.getExe pkgs.bluetui);
       wifiTui = tui (lib.getExe pkgs.wlctl);
-      # setcap wrapper, the store path loses the watts row
-      btop = tui "/run/wrappers/bin/btop";
+      btop = tui "/run/wrappers/bin/btop"; # the watts row needs the wrapper capabilities
+
       mixer = lib.getExe pkgs.pwvucontrol;
       wpctl = lib.getExe' pkgs.wireplumber "wpctl";
       systemctl = lib.getExe' pkgs.systemd "systemctl";
+
+      statsInterval = 5;
 
       barSpacing = 2;
       gap = {
@@ -56,7 +59,7 @@ _: {
             "network"
             "bluetooth"
             "cpu"
-            "temperature"
+            "custom/temperature"
             "memory"
             "power-profiles-daemon"
             "battery"
@@ -75,15 +78,16 @@ _: {
           clock = {
             format = "{:%a, %d %b - %H:%M}";
             tooltip-format = "<tt>{calendar}</tt>";
+
             calendar = {
               iso8601 = true;
-              # waybar replaces each span class with the color of #clock.calendar-x below
               format = {
-                months = "<span class='months'><b>{}</b></span>";
+                months = "<span class='months'><b>{}</b></span>"; # waybar takes span colors from #clock.calendar-x
                 weekdays = "<span class='weekdays'><b>{}</b></span>";
                 today = "<span class='today'><b><u>{}</u></b></span>";
               };
             };
+
             actions = {
               on-click-right = "mode";
               on-click-middle = "shift_reset";
@@ -95,10 +99,12 @@ _: {
           privacy = {
             icon-size = 12;
             icon-spacing = 6;
+
             modules = [
               { type = "screenshare"; }
               { type = "audio-in"; }
             ];
+
             ignore = [
               {
                 type = "audio-in";
@@ -108,9 +114,9 @@ _: {
           };
 
           "custom/recording" = {
-            # ExecStartPost signals while the unit is still activating
             exec = "case $(${systemctl} --user is-active screen-record.service) in active | activating) echo ${g "f111"} ;; esac";
-            signal = 8;
+            signal = 8; # ExecStartPost signals while the unit is still activating
+
             on-click = "record-toggle";
             tooltip = false;
           };
@@ -123,6 +129,7 @@ _: {
               volIcons.med
               volIcons.high
             ];
+
             on-click = "${mixer} --tab 4";
             on-click-right = "${wpctl} set-mute @DEFAULT_AUDIO_SINK@ toggle";
             scroll-step = 5;
@@ -132,6 +139,7 @@ _: {
             node-type = "Audio/Source";
             format = g "f130";
             format-muted = g "f131";
+
             on-click = "${mixer} --tab 3";
             on-click-right = "${wpctl} set-mute @DEFAULT_AUDIO_SOURCE@ toggle";
             scroll-step = 5;
@@ -140,46 +148,85 @@ _: {
 
           network = {
             interval = 10;
+
             format-wifi = "${g "f1eb"}  {ipaddr}";
             format-ethernet = "${g "f0e8"}  {ipaddr}";
             format-linked = "${g "f05e"}  no ip";
             format-disconnected = "${g "f05e"}  off";
             format-disabled = "${g "f05e"}  rfkill";
+
             tooltip-format-wifi = "{essid}  {signalStrength}%\n{ipaddr}/{cidr}\ngw {gwaddr}";
             tooltip-format-ethernet = "{ifname}\n{ipaddr}/{cidr}\ngw {gwaddr}";
             tooltip-format-linked = "{ifname} (no address)";
             tooltip-format-disconnected = "disconnected";
             tooltip-format-disabled = "radio blocked";
+
             on-click = wifiTui;
           };
 
           bluetooth = {
             format = g "f293";
             format-connected = "${g "f293"}  {num_connections}";
+
             tooltip-format = "{controller_alias}";
             tooltip-format-connected = "{controller_alias}\n{device_enumerate}";
             tooltip-format-enumerate-connected = "{device_alias}";
             tooltip-format-enumerate-connected-battery = "{device_alias}  {device_battery_percentage}%";
+
             on-click = btTui;
           };
 
           cpu = {
             format = "${g "f2db"} {usage}%";
-            interval = 5;
+            interval = statsInterval;
+
             on-click = btop;
           };
 
-          temperature = {
-            hwmon-by-name = "coretemp";
-            input-filename = "temp1_input";
-            critical-threshold = 90;
+          "custom/temperature" = {
+            interval = statsInterval;
+            exec-on-event = false;
+            return-type = "json";
+            exec = ''
+              sum=0
+              count=0
+              hottest=0
+
+              for sensor in /sys/devices/platform/coretemp.0/hwmon/hwmon*/temp*_input; do
+                read -r value <"$sensor" || exit 1
+
+                if [[ $sensor == */temp1_input ]]; then
+                  package=$value
+                  continue
+                fi
+
+                ((sum += value))
+                ((count += 1))
+
+                if ((value > hottest)); then
+                  hottest=$value
+                fi
+              done
+
+              average=$(((sum / count + 500) / 1000))
+              class=
+
+              if ((average > 90)); then
+                class=critical
+              fi
+
+              printf '{"text":"%d°C","tooltip":"Package %d°C\\nHottest core %d°C","class":"%s"}\n' \
+                "$average" "$((package / 1000))" "$((hottest / 1000))" "$class"
+            '';
+
             on-click = btop;
           };
 
           memory = {
-            interval = 5;
+            interval = statsInterval;
             format = "${memIcon} {percentage}%";
             tooltip-format = "Total {total:0.1f} GiB\nUsed {used:0.1f} GiB\nAvailable {avail:0.1f} GiB";
+
             on-click = btop;
           };
 
@@ -197,6 +244,7 @@ _: {
               warning = 30;
               critical = 15;
             };
+
             format = "{icon} {capacity}%";
             format-charging = "${g "f0e7"} {capacity}%";
             format-plugged = "${g "f1e6"} {capacity}%";
@@ -207,6 +255,7 @@ _: {
               (g "f241")
               (g "f240")
             ];
+
             tooltip-format = "{timeTo} ({power}W)\nhealth {health}% - {cycles} cycles";
           };
 
@@ -216,6 +265,7 @@ _: {
               activated = g "f06e";
               deactivated = g "f070";
             };
+
             tooltip-format-activated = "screenlock disabled";
             tooltip-format-deactivated = "screenlock enabled";
           };
@@ -280,7 +330,7 @@ _: {
           #network,
           #bluetooth,
           #cpu,
-          #temperature,
+          #custom-temperature,
           #memory,
           #power-profiles-daemon,
           #battery,
@@ -350,13 +400,13 @@ _: {
             padding-right: ${pad gap.group}px;
           }
 
-          #temperature {
+          #custom-temperature {
             color: ${c.lavender};
             padding-left: ${pad gap.pair}px;
             padding-right: ${pad gap.group}px;
           }
 
-          #temperature.critical {
+          #custom-temperature.critical {
             color: ${c.red};
           }
 
