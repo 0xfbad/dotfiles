@@ -572,18 +572,18 @@
           "Mod+Ctrl+L".action = set-column-width "+50";
 
           "Mod+1" = {
-            action = focus-workspace 1;
+            action.focus-workspace = 1;
             hotkey-overlay.title = "Workspace 1";
           };
-          "Mod+2".action = focus-workspace 2;
-          "Mod+3".action = focus-workspace 3;
-          "Mod+4".action = focus-workspace 4;
-          "Mod+5".action = focus-workspace 5;
-          "Mod+6".action = focus-workspace 6;
-          "Mod+7".action = focus-workspace 7;
-          "Mod+8".action = focus-workspace 8;
-          "Mod+9".action = focus-workspace 9;
-          "Mod+0".action = focus-workspace 10;
+          "Mod+2".action.focus-workspace = 2;
+          "Mod+3".action.focus-workspace = 3;
+          "Mod+4".action.focus-workspace = 4;
+          "Mod+5".action.focus-workspace = 5;
+          "Mod+6".action.focus-workspace = 6;
+          "Mod+7".action.focus-workspace = 7;
+          "Mod+8".action.focus-workspace = 8;
+          "Mod+9".action.focus-workspace = 9;
+          "Mod+0".action.focus-workspace = 10;
 
           # niri-flake drops the MoveWindowToWorkspace variant, a raw attrset bypasses it
           "Mod+Shift+1" = {
@@ -672,7 +672,7 @@
           };
 
           "Mod+S" = {
-            action = focus-workspace "sandbox";
+            action.focus-workspace = "sandbox";
             hotkey-overlay.title = "Sandbox";
           };
           "Mod+Alt+S" = {
