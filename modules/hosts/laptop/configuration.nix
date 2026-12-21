@@ -1,6 +1,7 @@
 { self, inputs, ... }: {
   flake.modules.nixos.laptopConfiguration =
     {
+      config,
       pkgs,
       lib,
       ...
@@ -15,6 +16,28 @@
       ];
 
       networking.hostName = "laptop";
+
+      environment.etc = {
+        "t3code/policy.json".text = builtins.toJSON {
+          schemaVersion = 1;
+          organization = "Personal";
+          limits.telemetry = false;
+        };
+      }
+      //
+        lib.genAttrs
+          (map (remote: "fwupd/remotes.d/${remote}.conf") [
+            "lvfs"
+            "lvfs-embargo"
+            "lvfs-testing"
+          ])
+          (file: {
+            source = lib.mkForce (
+              pkgs.runCommand (baseNameOf file) { } ''
+                sed 's/^ReportURI=.*/ReportURI=/' "${config.services.fwupd.package}/etc/${file}" > "$out"
+              ''
+            );
+          });
 
       services.windows-vm-stealth = {
         enable = true;
@@ -64,6 +87,8 @@
           };
         in
         {
+          netbird.environment.NB_METRICS_PUSH_ENABLED = "false";
+
           power-profile-battery = onPowerChange "Drop to power-saver on battery" ''
             current=$(powerprofilesctl get)
             if [ "$current" = power-saver ]; then exit 0; fi
