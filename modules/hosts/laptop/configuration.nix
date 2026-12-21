@@ -39,6 +39,16 @@
             );
           });
 
+      services.openssh = {
+        enable = false;
+        settings = {
+          AuthenticationMethods = "publickey";
+          PubkeyAuthentication = true;
+          PasswordAuthentication = false;
+          KbdInteractiveAuthentication = false;
+        };
+      };
+
       services.windows-vm-stealth = {
         enable = true;
         users = [ "fbad" ];
