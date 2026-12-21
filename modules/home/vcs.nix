@@ -67,6 +67,7 @@ _: {
         fi
       '';
 
+      catppuccin.gh-dash.enable = true;
       programs.gh-dash = {
         enable = true;
         settings = {

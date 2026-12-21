@@ -81,6 +81,8 @@ _: {
       };
     in
     {
+      programs.zsh.shellAliases.cc = "claude --dangerously-skip-permissions";
+
       home.packages = [
         prompts-pack
         claude

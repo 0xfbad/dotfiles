@@ -163,6 +163,44 @@
         Enabled=false
       '';
 
+      catppuccin.mpv.enable = true;
+      catppuccin.obs.enable = true;
+
+      programs.zsh = {
+        shellAliases = {
+          open = "xdg-open";
+          clip = "wl-copy --trim-newline";
+          pwdc = "pwd | wl-copy --trim-newline";
+          lcc = "fc -ln -1 | sed 's/^[[:space:]]*//' | wl-copy --trim-newline";
+          dupe = "setsid wezterm start --cwd \"$(pwd)\"";
+        };
+
+        siteFunctions = {
+          optimize-video = ''
+            local input="$1"
+            local output="''${input%.*}-optimized.mp4"
+            ffmpeg -i "$input" -c:v libx264 -crf 23 -c:a aac -b:a 128k "$output"
+          '';
+
+          optimize-image = ''
+            local input="$1"
+            local ext="''${input##*.}"
+            case "''${ext:l}" in
+              png)
+                pngquant --strip --force --output "''${input%.*}-optimized.png" "$input"
+                ;;
+              jpg|jpeg)
+                magick "$input" -strip -quality 85 "''${input%.*}-optimized.jpg"
+                ;;
+              *)
+                print -u2 "unsupported format: $ext"
+                return 1
+                ;;
+            esac
+          '';
+        };
+      };
+
       home.packages = with pkgs; [
         torsocks # routes a program through tor
 
@@ -183,10 +221,18 @@
         pngquant # lossy png compression
 
         supertuxkart
+        vinegar
 
         openconnect # cisco and juniper vpn client
         wireguard-tools
         remmina # remote desktop client for rdp vnc ssh
+
+        ripdrag # drag and drop files from terminal to gui apps
+        libnotify # notify-send for desktop notifications
+        playerctl # mpris media player control, play pause next
+        brightnessctl # screen brightness control
+        bluetui # bluetooth tui manager
+        wlctl # networkmanager tui for wifi, ethernet and vpn, waybar network click target
       ];
     };
 }

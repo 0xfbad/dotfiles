@@ -55,18 +55,10 @@
         sources = ports // lib.genAttrs oledPorts (port: oled ports.${port});
 
         broot.enable = true;
-        cursors.enable = true;
         eza.enable = true;
         fzf.enable = true;
-        gh-dash.enable = true;
         glamour.enable = true;
-        # papirus has the kde icons dolphin asks for
-        gtk.icon.enable = true;
-        imv.enable = true;
-        mpv.enable = true;
-        obs.enable = true;
         vivid.enable = true;
-        zathura.enable = true;
         zsh-syntax-highlighting.enable = true;
       };
     };

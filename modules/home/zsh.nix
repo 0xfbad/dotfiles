@@ -95,18 +95,9 @@ _: {
             cat = "bat -pp";
             bgrep = "batgrep";
             bdiff = "batdiff";
-            open = "xdg-open";
-            lint = "nix flake check ~/dotfiles";
-            rebuild = "nix flake check ~/dotfiles && nh os switch";
-            update = "nix flake update --flake ~/dotfiles && nix flake update --flake ~/dotfiles/dev && nix flake check ~/dotfiles && nh os switch && for updater in ~/.local/share/update.d/*; do $updater; done";
             gc = "nh clean all --keep 3 --keep-since 7d";
-            cc = "claude --dangerously-skip-permissions";
             qalc = "qalc -s 'autocalc' -s 'decimal comma off'";
-            clip = "wl-copy --trim-newline";
-            pwdc = "pwd | wl-copy --trim-newline";
-            lcc = "fc -ln -1 | sed 's/^[[:space:]]*//' | wl-copy --trim-newline";
             termbin = "nc termbin.com 9999";
-            dupe = "setsid wezterm start --cwd \"$(pwd)\"";
             watch = "viddy";
             "-" = "cd -";
           };
@@ -117,29 +108,6 @@ _: {
           };
 
           siteFunctions = {
-            optimize-video = ''
-              local input="$1"
-              local output="''${input%.*}-optimized.mp4"
-              ffmpeg -i "$input" -c:v libx264 -crf 23 -c:a aac -b:a 128k "$output"
-            '';
-
-            optimize-image = ''
-              local input="$1"
-              local ext="''${input##*.}"
-              case "''${ext:l}" in
-                png)
-                  pngquant --strip --force --output "''${input%.*}-optimized.png" "$input"
-                  ;;
-                jpg|jpeg)
-                  magick "$input" -strip -quality 85 "''${input%.*}-optimized.jpg"
-                  ;;
-                *)
-                  print -u2 "unsupported format: $ext"
-                  return 1
-                  ;;
-              esac
-            '';
-
             greet = ''
               local hour=$(date +%H) bucket
               if (( hour >= 5 && hour < 12 )); then bucket=morning
@@ -154,14 +122,6 @@ _: {
           };
 
           initContent = lib.mkMerge [
-            # 200 is the hm zellij slot
-            (lib.mkOrder 200 ''
-              if [[ -z "$ZELLIJ" && "$TERM" != "linux" && "$TERM" != "dumb" && -z "$SSH_CONNECTION" ]]; then
-                # attach -c would mirror one session into every new terminal
-                exec zellij
-              fi
-            '')
-
             ''
               zstyle ':completion:*' menu select
               zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]-_}={[:upper:][:lower:]_-}' 'r:|=*' 'l:|=* r:|=*'
@@ -231,9 +191,6 @@ _: {
             ''
 
             (lib.mkOrder 1400 ''
-              autoload -Uz add-zsh-hook
-              add-zsh-hook preexec adroll
-
               greet | cowsay
             '')
           ];

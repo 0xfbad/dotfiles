@@ -41,6 +41,13 @@ _: {
         };
       };
 
+      programs.zsh.initContent = lib.mkOrder 200 ''
+        if [[ -z "$ZELLIJ" && "$TERM" != "linux" && "$TERM" != "dumb" && -z "$SSH_CONNECTION" ]]; then
+          # attach -c would mirror one session into every new terminal
+          exec zellij
+        fi
+      '';
+
       # zellij never deletes exited sessions
       systemd.user.tmpfiles.rules = [ "e %C/zellij/*/session_info - - - 7d" ];
     };

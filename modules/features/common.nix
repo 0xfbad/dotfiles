@@ -340,6 +340,12 @@ in
       };
     };
 
+  flake.modules.homeManager.rebuild.programs.zsh.shellAliases = {
+    lint = "nix flake check ~/dotfiles";
+    rebuild = "nix flake check ~/dotfiles && nh os switch";
+    update = "nix flake update --flake ~/dotfiles && nix flake update --flake ~/dotfiles/dev && nix flake check ~/dotfiles && nh os switch && for updater in ~/.local/share/update.d/*; do $updater; done";
+  };
+
   flake.modules.homeManager.nix-trusted-settings = {
     xdg.dataFile."nix/trusted-settings.json" = {
       force = true;

@@ -10,88 +10,12 @@ _: {
       # enableUnfree adds rar
       ouchPkg = pkgs.ouch.override { enableUnfree = true; };
 
-      ouch-open = pkgs.writeShellApplication {
-        name = "ouch-open";
-        runtimeInputs = [
-          ouchPkg
-        ]
-        ++ (with pkgs; [
-          libnotify
-          coreutils
-          gawk
-        ]);
-        text = ''
-          archive="''${1:-}"
-          if [ -z "$archive" ] || [ ! -f "$archive" ]; then
-            notify-send -u critical "ouch-open" "Invalid file: $archive"
-            exit 1
-          fi
-
-          dir="$(dirname "$archive")"
-          base="$(basename "$archive")"
-          cd "$dir"
-
-          top_count=0
-          if listing="$(ouch list --quiet "$archive" 2>/dev/null)"; then
-            top_count="$(printf '%s\n' "$listing" \
-              | awk -F'/' 'NF>0 && $1!="" {print $1}' \
-              | sort -u \
-              | wc -l)"
-          fi
-
-          err="$(mktemp)"
-          trap 'rm -f "$err"' EXIT
-
-          rc=0
-          if [ "$top_count" = "1" ]; then
-            ouch decompress --yes --here "$archive" 2>"$err" || rc=$?
-          else
-            ouch decompress --yes "$archive" 2>"$err" || rc=$?
-          fi
-
-          if [ "$rc" = "0" ]; then
-            notify-send "Extracted" "$base"
-          else
-            notify-send -u critical "Extraction failed" "$(tail -c 500 "$err")"
-          fi
-        '';
-      };
-
       sgr =
         hex:
         let
           ch = n: toString (lib.fromHexString (builtins.substring n 2 hex));
         in
         "38;2;${ch 1};${ch 3};${ch 5}";
-
-      archiveMimeTypes = [
-        "application/zip"
-        "application/x-zip-compressed"
-        "application/x-tar"
-        "application/x-compressed-tar"
-        "application/x-bzip2-compressed-tar"
-        "application/x-bzip-compressed-tar"
-        "application/x-bzip3-compressed-tar"
-        "application/x-xz-compressed-tar"
-        "application/x-zstd-compressed-tar"
-        "application/x-lzma-compressed-tar"
-        "application/x-lzip-compressed-tar"
-        "application/x-lz4-compressed-tar"
-        "application/gzip"
-        "application/x-gzip"
-        "application/x-bzip"
-        "application/x-bzip2"
-        "application/x-bzip3"
-        "application/x-xz"
-        "application/x-lzma"
-        "application/x-lzip"
-        "application/zstd"
-        "application/x-lz4"
-        "application/x-7z-compressed"
-        "application/vnd.rar"
-        "application/x-rar"
-        "application/x-rar-compressed"
-      ];
     in
     {
       programs.broot.enable = true;
@@ -204,18 +128,7 @@ _: {
         };
       };
 
-      programs.imv.enable = true;
-
-      programs.zathura = {
-        enable = true;
-        options = {
-          selection-clipboard = "clipboard";
-          guioptions = "";
-        };
-      };
-
       home.packages = [
-        ouch-open
         ouchPkg # modern tar, zip, gzip, bzip2, rar and 7z, replaces individual compression tools
       ]
       ++ (with pkgs; [
@@ -242,7 +155,6 @@ _: {
         resvg # svg renderer, converts svg to png
         magic-wormhole # send files between computers with a single use code
         rsync # incremental transfers that keep layout, the sff function needs it
-        ripdrag # drag and drop files from terminal to gui apps
         dua # modern du, interactive tui, parallel scanning
         fclones # finds duplicate files, hashes progressively to skip full reads
         rip2 # modern rm, moves to graveyard with undo support
@@ -258,70 +170,15 @@ _: {
         gping # modern ping, live line graph, multiple hosts on same chart
         miniserve # modern python -m http.server, file upload, auth, tls, qr code
 
-        libnotify # notify-send for desktop notifications
         gum # charm shell scripting toolkit, interactive prompts and spinners
         lazyjournal # tui for browsing journalctl, docker logs, and plain log files
-        playerctl # mpris media player control, play pause next
-        brightnessctl # screen brightness control
-        bluetui # bluetooth tui manager
         process-compose # like docker-compose for bare processes, yaml config, tui
         tailspin # pipe any log through tspin, highlights dates, ips, uuids and severity
         watchexec # modern entr, file watcher that ignores .git, coalesces events
-        wlctl # networkmanager tui for wifi, ethernet and vpn, waybar network click target
 
         cowsay # ascii art cow says your message
         glow # renders markdown in the terminal with a file browser tui
         charm-freeze # generates png or svg screenshots of code or terminal output
       ]);
-
-      xdg.desktopEntries.ouch-open = {
-        name = "Ouch (Extract)";
-        genericName = "Archive Extractor";
-        comment = "Decompress archive with ouch";
-        exec = "${ouch-open}/bin/ouch-open %f";
-        icon = "package-x-generic";
-        terminal = false;
-        mimeType = archiveMimeTypes;
-        categories = [
-          "Utility"
-          "Archiving"
-        ];
-        noDisplay = true;
-      };
-
-      xdg.terminal-exec = {
-        enable = true;
-        settings.default = [ "org.wezfurlong.wezterm.desktop" ];
-      };
-
-      xdg.mimeApps = {
-        enable = true;
-        defaultApplications = {
-          "x-scheme-handler/http" = "firefox.desktop";
-          "x-scheme-handler/https" = "firefox.desktop";
-          "text/html" = "firefox.desktop";
-          "application/xhtml+xml" = "firefox.desktop";
-          "image/png" = "imv.desktop";
-          "image/jpeg" = "imv.desktop";
-          "image/gif" = "imv.desktop";
-          "image/webp" = "imv.desktop";
-          "image/bmp" = "imv.desktop";
-          "image/tiff" = "imv.desktop";
-          "image/svg+xml" = "imv.desktop";
-          "image/avif" = "imv.desktop";
-          "image/heif" = "imv.desktop";
-          "image/jxl" = "imv.desktop";
-          "application/pdf" = "org.pwmt.zathura.desktop";
-          "text/plain" = "Helix.desktop";
-          "text/markdown" = "Helix.desktop";
-          "text/x-markdown" = "Helix.desktop";
-        }
-        // (builtins.listToAttrs (
-          map (m: {
-            name = m;
-            value = "ouch-open.desktop";
-          }) archiveMimeTypes
-        ));
-      };
     };
 }

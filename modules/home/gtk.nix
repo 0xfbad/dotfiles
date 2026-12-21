@@ -64,6 +64,9 @@
         };
     in
     {
+      catppuccin.cursors.enable = true;
+      catppuccin.gtk.icon.enable = true; # papirus has the kde icons dolphin asks for
+
       imports = [
         inputs.plasma-manager.homeModules.plasma-manager
       ];
