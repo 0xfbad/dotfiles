@@ -49,6 +49,25 @@
         };
       };
 
+      networking.firewall.extraInputRules = ''
+        iifname "wt0" tcp dport 3773 accept
+      '';
+
+      networking.nftables.tables.netbird-peers = {
+        family = "inet";
+        content = ''
+          set allowed {
+            type ipv4_addr
+          }
+
+          chain prerouting {
+            type filter hook prerouting priority filter; policy accept; # netbird heads every input chain with an accept for wt0
+
+            iifname "wt0" tcp dport 3773 ip saddr != @allowed counter drop
+          }
+        '';
+      };
+
       services.windows-vm-stealth = {
         enable = true;
         users = [ "fbad" ];
@@ -98,6 +117,29 @@
         in
         {
           netbird.environment.NB_METRICS_PUSH_ENABLED = "false";
+
+          netbird-peers = {
+            wantedBy = [ "multi-user.target" ];
+            after = [ "nftables.service" ];
+            partOf = [ "nftables.service" ];
+            restartTriggers = config.systemd.services.nftables.serviceConfig.ExecStart; # a ruleset reload empties the sets
+
+            path = [
+              (import ../../_secret.nix pkgs)
+              pkgs.nftables
+            ];
+            serviceConfig = {
+              Type = "oneshot";
+              RemainAfterExit = true;
+              User = "fbad";
+              AmbientCapabilities = [ "CAP_NET_ADMIN" ];
+            };
+            script = ''
+              peers=$(secret HOMELAB netbird peers)
+
+              nft add element inet netbird-peers allowed "{ $peers }"
+            '';
+          };
 
           power-profile-battery = onPowerChange "Drop to power-saver on battery" ''
             current=$(powerprofilesctl get)
