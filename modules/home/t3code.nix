@@ -1,4 +1,5 @@
-_: {
+{ inputs, ... }:
+{
   flake.modules.homeManager.t3code =
     {
       config,
@@ -10,17 +11,6 @@ _: {
         T3CODE_OTEL_SDK_DISABLED = "true";
         T3CODE_TELEMETRY_ENABLED = "false";
       };
-
-      t3codeUnwrapped = pkgs.t3code.unwrapped.overrideAttrs (old: {
-        postPatch = old.postPatch + ''
-          substituteInPlace apps/server/src/telemetry/Identify.ts \
-            --replace-fail '  const codexTokens = yield* readJsonIdentityFile(' '  const environment = yield* HostProcess.Environment;
-            if (environment.T3CODE_TELEMETRY_ENABLED === "false") {
-              return { codexTokens: Option.none(), claudeJson: Option.none() };
-            }
-            const codexTokens = yield* readJsonIdentityFile('
-        '';
-      });
 
       # TEMP sdk sessions read code mode only from the env block of --settings, drop once t3 code turns code mode on itself
       claude = pkgs.writeShellApplication {
@@ -60,6 +50,36 @@ _: {
           exec ${config.home.profileDirectory}/bin/claude "''${args[@]}"
         '';
       };
+
+      t3codeBase = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.t3code;
+
+      t3codeUnwrapped = t3codeBase.unwrapped.overrideAttrs (old: {
+        nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.jq ];
+
+        # t3 connect calls clerk on launch
+        env = removeAttrs old.env [
+          "T3CODE_CLERK_CLI_OAUTH_CLIENT_ID"
+          "T3CODE_CLERK_JWT_TEMPLATE"
+          "T3CODE_CLERK_PUBLISHABLE_KEY"
+          "T3CODE_RELAY_URL"
+        ];
+
+        # app name keys saved logins
+        postInstall = old.postInstall + ''
+          jq '.name = "t3code" | del(.productName)' apps/desktop/package.json > renamed-package.json
+          mv renamed-package.json "$desktop/libexec/t3code/apps/desktop/package.json"
+        '';
+      });
+
+      t3code = t3codeBase.override {
+        t3code-unwrapped = t3codeUnwrapped;
+        providerPackages = [
+          claude
+          pkgs.gh
+          pkgs.git
+          pkgs.jujutsu
+        ];
+      };
     in
     {
       home.sessionVariables = telemetryEnvironment;
@@ -67,26 +87,24 @@ _: {
 
       programs.t3code = {
         enable = true;
-        package =
-          (pkgs.t3code.override {
-            enableClaude = true;
-            claude-code = claude;
-            enableCodex = false;
-            enableJujutsu = true;
-            t3code-unwrapped = t3codeUnwrapped;
-          }).overrideAttrs
-            (old: {
-              buildCommand = old.buildCommand + ''
-                telemetryArgs=(
-                  --set T3CODE_OTEL_SDK_DISABLED "${telemetryEnvironment.T3CODE_OTEL_SDK_DISABLED}"
-                  --set T3CODE_TELEMETRY_ENABLED "${telemetryEnvironment.T3CODE_TELEMETRY_ENABLED}"
-                )
+        package = pkgs.symlinkJoin {
+          inherit (t3code) pname version;
+          paths = [
+            t3code
+            t3code.desktop
+          ];
+          nativeBuildInputs = [ pkgs.makeWrapper ];
+          postBuild = ''
+            telemetryArgs=(
+              --set T3CODE_OTEL_SDK_DISABLED "${telemetryEnvironment.T3CODE_OTEL_SDK_DISABLED}"
+              --set T3CODE_TELEMETRY_ENABLED "${telemetryEnvironment.T3CODE_TELEMETRY_ENABLED}"
+            )
 
-                wrapProgram "$out/bin/t3" "''${telemetryArgs[@]}"
-                wrapProgram "$out/bin/t3code-desktop" "''${telemetryArgs[@]}" \
-                  --set T3CODE_DESKTOP_LAUNCHER_PATH "$out/bin/t3code-desktop"
-              '';
-            });
+            wrapProgram "$out/bin/t3" "''${telemetryArgs[@]}"
+            wrapProgram "$out/bin/t3code-desktop" "''${telemetryArgs[@]}" \
+              --set T3CODE_DESKTOP_LAUNCHER_PATH "$out/bin/t3code-desktop"
+          '';
+        };
       };
     };
 }
