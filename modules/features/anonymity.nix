@@ -40,9 +40,8 @@ _: {
         };
         require_dnssec = true;
 
-        # agy analytics and updater
+        # agy updater
         blocked_names.blocked_names_file = pkgs.writeText "blocked-names.txt" ''
-          =play.googleapis.com
           =antigravity-cli-auto-updater-974169037036.us-central1.run.app
         '';
 
