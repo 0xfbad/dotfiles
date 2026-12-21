@@ -10,9 +10,17 @@ _: {
     let
       ssd = pkgs.frigate.models.openvino.ssdlite_mobilenet_v2_coco;
 
-      streams = lib.mapAttrs (
-        name: _: "echo:${pkgs.coreutils}/bin/cat /run/credentials/go2rtc.service/${name}" # literal urls would put camera passwords in the store
-      ) config.homelab.cameras;
+      streams =
+        lib.mapAttrs (
+          name: _: "echo:${pkgs.coreutils}/bin/cat /run/credentials/go2rtc.service/${name}" # keeps camera passwords out of the store
+        ) config.homelab.cameras
+        // lib.mapAttrs' (
+          name: _: lib.nameValuePair "${name}-remux" "ffmpeg:rtsp://127.0.0.1:8554/${name}#video=copy" # go2rtc drops single nal frames for browsers
+        ) config.homelab.cameras;
+
+      liveStreams = lib.concatMap (camera: lib.attrValues (camera.live.streams or { })) (
+        lib.attrValues config.homelab.cameras
+      );
     in
     {
       disabledModules = [ "services/video/frigate.nix" ]; # TEMP nixpkgs 23bf328 writes the upstream names without the frigate prefix, so no websocket is forwarded
@@ -37,6 +45,7 @@ _: {
             rtsp.listen = "127.0.0.1:8554";
             webrtc.listen = "127.0.0.1:8555";
             inherit streams;
+            preload = lib.genAttrs liveStreams (_: "video"); # a cold remux starts too slow for the dashboard
           };
         };
         systemd.services.go2rtc.serviceConfig.LoadCredential = lib.mapAttrsToList (
