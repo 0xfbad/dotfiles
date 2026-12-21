@@ -1,3 +1,6 @@
+[files]
+extend-exclude = ["secrets/*.age"]
+
 [default.extend-words]
 thumbnailers = "thumbnailers"
 abd = "abd"
