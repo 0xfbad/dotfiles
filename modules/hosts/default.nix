@@ -6,6 +6,7 @@
 }:
 {
   flake.modules.nixos.workstation.imports = with self.modules.nixos; [
+    base
     common
     niri
     greetd

@@ -17,10 +17,6 @@ in
       ];
 
       nix.package = pkgs.nixVersions.latest;
-      nix.settings.experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
 
       nix.settings.warn-dirty = false;
       nix.settings.connect-timeout = 10;
@@ -65,8 +61,6 @@ in
       nixpkgs.overlays = [
         (final: _: { wlctl = inputs.wlctl.packages.${final.stdenv.hostPlatform.system}.default; })
       ];
-
-      nixpkgs.config.allowUnfree = true;
 
       environment.defaultPackages = [ ];
 
@@ -152,9 +146,6 @@ in
         '';
       };
       environment.etc."issue".enable = false;
-
-      time.timeZone = "America/Los_Angeles";
-      i18n.defaultLocale = "en_US.UTF-8";
 
       security.sudo.enable = false; # if polkitd fails, use su or an older generation
       security.run0 = {
@@ -244,11 +235,9 @@ in
             tar -xOf "$src" "plasma-workspace-$version/menu/desktop/plasma-applications.menu" > "$out"
           '';
 
-      programs.zsh.enable = true;
       programs.zsh.enableGlobalCompInit = false; # home-manager runs compinit for fbad, root zsh gets none
       users.defaultUserShell = pkgs.zsh;
 
-      environment.variables.EDITOR = "hx";
       environment.variables.VISUAL = "hx";
 
       environment.variables.DICPATH = "/run/current-system/sw/share/hunspell";
@@ -334,26 +323,20 @@ in
       };
 
       environment.systemPackages = with pkgs; [
-        helix
         wget
-        git
         grim
         kdePackages.kio-admin # polkitd only scans /run/current-system for its action file
         hunspellDicts.en_US-large
       ];
 
       users.users.fbad = {
-        isNormalUser = true;
         description = "fbad";
         extraGroups = [
-          "networkmanager"
-          "wheel"
           "libvirtd"
           "kvm"
           "wireshark"
           "docker"
         ];
-        shell = pkgs.zsh;
       };
     };
 
