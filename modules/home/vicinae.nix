@@ -34,6 +34,9 @@
           pop_to_root_on_close = true;
           keybinding = "vim";
 
+          # no setcap wrapper
+          input_server.enabled = false;
+
           # crash loops without a pam unlocked keyring
           encrypt_sensitive_data = false;
 
