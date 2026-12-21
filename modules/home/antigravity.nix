@@ -9,6 +9,8 @@ _: {
     let
       cc = "${config.home.homeDirectory}/dotfiles/modules/home/claude-code";
 
+      agyBin = "${config.home.homeDirectory}/.local/bin/agy"; # t3 overrides HOME
+
       agy = pkgs.writeShellApplication {
         name = "agy";
         runtimeEnv = import ./claude-code/_agent-git-env.nix "${cc}/hooks/agent_git.py" // {
@@ -18,10 +20,10 @@ _: {
           # only the acp subcommand defines --disable-telemetry
           if [ "''${1-}" = acp ]; then
             shift
-            exec "$HOME/.local/bin/agy" acp --disable-telemetry "$@"
+            exec "${agyBin}" acp --disable-telemetry "$@"
           fi
 
-          exec "$HOME/.local/bin/agy" "$@"
+          exec "${agyBin}" "$@"
         '';
       };
 
@@ -168,7 +170,7 @@ _: {
       programs.t3code.userSettings.providerInstances.antigravity = {
         driver = "antigravity";
         enabled = true;
-        config.binaryPath = lib.getExe agy; # t3code 0.1.8 never searches PATH for agy
+        config.binaryPath = lib.getExe agy;
       };
     };
 }
