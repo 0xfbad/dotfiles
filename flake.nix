@@ -47,7 +47,7 @@
     # main pairs with home-manager master, no follows keeps the cache hits
     catppuccin.url = "github:catppuccin/nix/main";
     # no follows and release tags only, both keep the cache hits
-    vicinae.url = "github:vicinaehq/vicinae/v0.30.0";
+    vicinae.url = "github:vicinaehq/vicinae/v0.31.2";
     vicinae-extensions = {
       url = "github:vicinaehq/extensions";
       inputs.vicinae.follows = "vicinae";
