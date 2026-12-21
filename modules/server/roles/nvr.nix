@@ -23,7 +23,7 @@ _: {
       );
     in
     {
-      disabledModules = [ "services/video/frigate.nix" ]; # TEMP nixpkgs 23bf328 writes the upstream names without the frigate prefix, so no websocket is forwarded
+      disabledModules = [ "services/video/frigate.nix" ]; # TEMP nixpkgs 23bf328 breaks the websocket upstream names
       imports = [
         (builtins.toFile "frigate.nix" (
           builtins.replaceStrings [ "(mqtt_ws|jsmpeg|go2rtc)" ] [ "frigate-(mqtt-ws|jsmpeg|go2rtc)" ] (
@@ -73,7 +73,7 @@ _: {
 
             auth = {
               session_length = 30 * 24 * 3600;
-              refresh_time = 29 * 24 * 3600; # a visit only renews the session inside this window before it expires
+              refresh_time = 29 * 24 * 3600; # sessions only renew inside this window
             };
 
             ffmpeg = {

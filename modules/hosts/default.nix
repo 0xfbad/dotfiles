@@ -40,7 +40,7 @@ in
 
   flake.nixosConfigurations =
     lib.genAttrs [ "desktop" "laptop" ] (nixos { })
-    # pure evaluation has no HOMELAB, the servers only exist under secretspec run with --impure
+    # servers need HOMELAB and --impure
     // lib.optionalAttrs (homelab != "") (
       lib.genAttrs [ "butter" "toast" ] (nixos {
         inherit private;
