@@ -60,6 +60,9 @@ _: {
         settings = {
           check_for_update_on_startup = false;
           features.daemon_auto_start = false; # the daemon updates codex by itself, nixpkgs patched it off
+          features.apps = false;
+          features.memories = false;
+          tui.show_tooltips = false;
           analytics.enabled = false;
           feedback.enabled = false;
           otel = {

@@ -162,6 +162,7 @@ _: {
         mutableSettings = true; # agy writes mcp_config.json and settings.json from its own panels
 
         settings.showFeedbackSurvey = false;
+        settings.showTips = false;
         permissions.ask = map (tool: "mcp(canvas/${tool})") (lib.attrNames config.canvas.codexServer.tools);
 
         mcpServers = {
