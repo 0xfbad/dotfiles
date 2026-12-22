@@ -110,7 +110,6 @@ _: {
         package = null;
 
         settings = {
-          model = "fable";
           outputStyle = "Concise";
           tui = "fullscreen";
           enableArtifact = false;
