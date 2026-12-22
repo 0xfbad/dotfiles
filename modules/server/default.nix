@@ -13,6 +13,7 @@
         serverHome
         serverLuks
         serverRollback
+        serverT3code
       ]);
     };
 }
