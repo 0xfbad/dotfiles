@@ -7,6 +7,7 @@
   flake.modules.nixos.homeManager = { ... }: {
     imports = [
       inputs.home-manager.nixosModules.home-manager
+      self.modules.nixos.codex
     ];
 
     home-manager.useGlobalPkgs = true;

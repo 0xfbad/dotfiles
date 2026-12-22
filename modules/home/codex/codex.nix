@@ -73,14 +73,24 @@ _: {
           approvals_reviewer = "auto_review";
           shell_environment_policy.set = import ../claude-code/_agent-git-env.nix "${cc}/hooks/agent_git.py";
         };
+      };
+    };
 
+  flake.modules.nixos.codex =
+    { config, ... }:
+    let
+      hooks = "${config.users.users.fbad.home}/dotfiles/modules/home/claude-code/hooks";
+    in
+    {
+      # codex trusts system hooks without approval in the tui
+      environment.etc."codex/hooks.json".text = builtins.toJSON {
         hooks.PreToolUse = [
           {
             matcher = "Bash";
             hooks = [
               {
                 type = "command";
-                command = "${cc}/hooks/git-guard.sh"; # hooks require approval in the tui with /hooks
+                command = "${hooks}/git-guard.sh";
               }
             ];
           }
@@ -92,7 +102,7 @@ _: {
             hooks = [
               {
                 type = "command";
-                command = "${cc}/hooks/comment-guard.py";
+                command = "${hooks}/comment-guard.py";
                 timeout = 10;
               }
             ];
