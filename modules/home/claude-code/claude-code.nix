@@ -118,6 +118,7 @@ _: {
           switchModelsOnFlag = false;
           remoteControlAtStartup = false;
           syncClaudeAiSkills = false;
+          autoMemoryEnabled = false;
 
           cleanupPeriodDays = 14;
           askUserQuestionTimeout = "5m";
