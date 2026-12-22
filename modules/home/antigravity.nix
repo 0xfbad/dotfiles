@@ -123,6 +123,9 @@ _: {
       home.packages = [ agy ];
 
       xdg.dataFile."update.d/agy".source = lib.getExe agy-update;
+      xdg.dataFile."update.d/agy-clean".source = pkgs.writeShellScript "agy-clean" ''
+        exec ${lib.getExe agy} conversations clean --older-than 14d --yes
+      '';
 
       home.file.".gemini/GEMINI.md".source = config.lib.file.mkOutOfStoreSymlink "${cc}/CLAUDE.md";
       home.file.".gemini/config/skills".source = config.lib.file.mkOutOfStoreSymlink "${cc}/skills";

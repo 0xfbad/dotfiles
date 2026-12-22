@@ -34,6 +34,13 @@ _: {
           export PATH="$HOME/.local/bin:$PATH"
 
           curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
+
+          find "$HOME/.codex/sessions" -name 'rollout-*.jsonl*' -mtime +14 -printf '%f\n' \
+            | sed -E 's/^rollout-.{19}-(.{36})\..*/\1/' \
+            | while read -r id; do
+              # fails for subagents already deleted with their parent
+              codex delete --force "$id" </dev/null >/dev/null 2>&1 || true
+            done
         '';
       };
     in
