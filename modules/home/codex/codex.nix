@@ -60,8 +60,10 @@ _: {
         settings = {
           check_for_update_on_startup = false;
           features.daemon_auto_start = false; # the daemon updates codex by itself, nixpkgs patched it off
-          features.apps = false;
+          features.apps = true;
           features.memories = false;
+          apps._default.enabled = false;
+          apps.connector_openai_audiogen.enabled = true;
           tui.show_tooltips = false;
           analytics.enabled = false;
           feedback.enabled = false;
