@@ -75,8 +75,11 @@ _: {
               "${hub} migrate up"
               "${hub} migrate history-sync"
             ];
-            ExecStart = "${hub} serve --http=127.0.0.1:8090";
-            Environment = [ "APP_URL=http://127.0.0.1:8090" ];
+            ExecStart = "${hub} serve --http=127.0.0.1:8090 --origins=http://127.0.0.1:8090";
+            Environment = [
+              "APP_URL=http://127.0.0.1:8090"
+              "AUTO_LOGIN=fbad@laptop.local"
+            ];
             StateDirectory = "beszel-hub";
             StateDirectoryMode = "0700";
             WorkingDirectory = "%S/beszel-hub";
