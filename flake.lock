@@ -689,7 +689,7 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1798097091,
+        "lastModified": 1798097825,
         "narHash": "sha256-T2e2g+SjExKxJ+pNRjkpAp3/99ALLOquPYWahM+woOY=",
         "path": "/home/fbad/windows-sandbox",
         "type": "path"
