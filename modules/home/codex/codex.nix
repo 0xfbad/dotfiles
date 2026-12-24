@@ -73,6 +73,7 @@ _: {
             metrics_exporter = "none";
           };
           approvals_reviewer = "auto_review";
+          sandbox_workspace_write.network_access = true;
           shell_environment_policy.set = import ../claude-code/_agent-git-env.nix "${cc}/hooks/agent_git.py";
         };
       };
