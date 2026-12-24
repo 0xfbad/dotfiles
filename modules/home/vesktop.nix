@@ -100,7 +100,10 @@ _: {
             [class*="channelTextArea"] [aria-label="Send a gift"],
             [class*="channelTextArea"] [aria-label="Open sticker picker"],
             [class*="channelTextArea"] [aria-label="Apps"],
-            [class*="backForwardButtons"] {
+            [class*="backForwardButtons"],
+            [data-testid="quest-bar-container"],
+            li:has(a[href="/quest-home"]),
+            [class*="itemCard"]:has([class*="questCardContextMenuTrigger"]) {
               display: none !important;
             }
           '';
