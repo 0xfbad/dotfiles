@@ -63,6 +63,9 @@
               "exclude folders" = lib.concatStringsSep "," [
                 "${home}/git"
                 "${home}/winboat"
+                "${home}/Projects"
+                "${home}/competitions"
+                "${home}/go"
               ];
               "index hidden folders" = false;
             };
