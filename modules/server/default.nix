@@ -14,6 +14,7 @@
         serverLuks
         serverRollback
         serverT3code
+        serverWifiPin
       ]);
     };
 }
