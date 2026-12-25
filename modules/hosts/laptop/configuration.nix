@@ -94,6 +94,11 @@
       # resume dies without it
       hardware.nvidia.powerManagement.enable = true;
 
+      services.smartd = {
+        enable = true;
+        notifications.systembus-notify.enable = true;
+      };
+
       # ppd never switches profiles on its own
       services.udev.extraRules = ''
         # usb pd ports are power_supply devices too
