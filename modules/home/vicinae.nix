@@ -63,6 +63,8 @@
               ".var"
               ".local/state"
               ".local/share/Steam"
+              "Projects"
+              "competitions"
             ];
 
             wm.enabled = false;
