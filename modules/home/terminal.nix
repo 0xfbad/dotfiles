@@ -132,6 +132,7 @@ _: {
         ouchPkg # modern tar, zip, gzip, bzip2, rar and 7z, replaces individual compression tools
       ]
       ++ (with pkgs; [
+        unzip # i like ouch, but its needed so agents have less of a fuss
         jnv # modern jq, tui where you build filters and see results live
         file # identifies file types by content, not extension
         socat # bidirectional data relay between streams, sockets, files
