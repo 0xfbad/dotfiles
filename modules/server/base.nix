@@ -16,6 +16,7 @@ _: {
 
       boot.loader.efi.canTouchEfiVariables = true;
       boot.loader.systemd-boot.editor = false;
+      boot.kernelPackages = pkgs.linuxPackages_latest;
 
       fileSystems."/".fsType = "ext4";
       fileSystems."/boot" = {
@@ -32,7 +33,10 @@ _: {
       boot.extraModprobeConfig = ''
         options iwlmvm power_scheme=1
       '';
-      boot.kernelParams = [ "pcie_aspm.policy=performance" ];
+      boot.kernelParams = [
+        "pcie_aspm.policy=performance"
+        "split_lock_detect=off" # kernel 7.2 panics on skb split locks even in warn mode
+      ];
       powerManagement.cpuFreqGovernor = "performance";
 
       services.openssh = {
