@@ -124,7 +124,7 @@ _: {
 
       xdg.dataFile."update.d/agy".source = lib.getExe agy-update;
       xdg.dataFile."update.d/agy-clean".source = pkgs.writeShellScript "agy-clean" ''
-        exec ${lib.getExe agy} conversations clean --older-than 14d --yes
+        exec ${lib.getExe agy} conversations clean --older-than 180d --yes
       '';
 
       home.file.".gemini/GEMINI.md".source = config.lib.file.mkOutOfStoreSymlink "${cc}/CLAUDE.md";

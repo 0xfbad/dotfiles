@@ -120,7 +120,7 @@ _: {
           syncClaudeAiSkills = false;
           autoMemoryEnabled = false;
 
-          cleanupPeriodDays = 14;
+          cleanupPeriodDays = 180;
           askUserQuestionTimeout = "5m";
 
           attribution = {
