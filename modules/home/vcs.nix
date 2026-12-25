@@ -104,11 +104,6 @@ _: {
           signByDefault = true;
         };
 
-        maintenance = {
-          enable = true;
-          repositories = [ "${config.home.homeDirectory}/dotfiles" ];
-        };
-
         settings = {
           user = identity;
           pull.rebase = true;
