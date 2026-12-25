@@ -90,7 +90,6 @@
         Service = {
           ExecStart = "${pkgs.kdePackages.baloo}/libexec/kf6/baloo_file";
           Slice = "background.slice";
-          CPUWeight = 1;
           IOWeight = 1;
           MemoryHigh = "25%";
         };
