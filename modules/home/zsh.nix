@@ -83,6 +83,11 @@ _: {
             "PUSHD_SILENT"
           ];
 
+          # agent shells never read zshrc
+          envExtra = ''
+            [[ -o interactive ]] || setopt NO_NOMATCH
+          '';
+
           dirHashes = {
             dots = "$HOME/dotfiles";
             dl = "$HOME/Downloads";
