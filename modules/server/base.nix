@@ -27,6 +27,13 @@ _: {
       };
 
       networking.networkmanager.enable = true;
+      networking.networkmanager.wifi.powersave = false;
+
+      boot.extraModprobeConfig = ''
+        options iwlmvm power_scheme=1
+      '';
+      boot.kernelParams = [ "pcie_aspm.policy=performance" ];
+      powerManagement.cpuFreqGovernor = "performance";
 
       services.openssh = {
         enable = true;
