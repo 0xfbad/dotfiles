@@ -258,7 +258,10 @@ in
         enableUserSlices = true;
       };
 
-      zramSwap.enable = true;
+      zramSwap = {
+        enable = true;
+        memoryPercent = 150;
+      };
 
       services.scx-loader = {
         enable = true;
