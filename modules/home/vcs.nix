@@ -127,7 +127,7 @@ _: {
           fetch.prune = true;
           fetch.prunetags = true;
           init.defaultBranch = "main";
-          core.fsmonitor = true;
+          core.fsmonitor = false;
           core.untrackedcache = true;
           rebase.autoSquash = true;
           rebase.autoStash = true;
