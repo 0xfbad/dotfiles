@@ -14,7 +14,6 @@ _: {
       '';
 
       systemd.services.inferzero = {
-        wantedBy = [ "multi-user.target" ];
         wants = [ "dev-dri-arc\\x2drender.device" ];
         after = [
           "network.target"
