@@ -42,7 +42,7 @@ in
     lib.genAttrs [ "desktop" "laptop" ] (nixos { })
     # servers need HOMELAB and --impure
     // lib.optionalAttrs (homelab != "") (
-      lib.genAttrs [ "butter" "toast" ] (nixos {
+      lib.genAttrs [ "butter" "icebox" "toast" ] (nixos {
         inherit private;
       })
     );
