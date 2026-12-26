@@ -39,8 +39,15 @@ _: {
           fi
 
           target=fbad@$address
+          route=()
 
-          if [ "$(ssh "$target" cat /proc/sys/kernel/hostname)" != "$host" ]; then
+          if [ "$host" = icebox ]; then
+            gateway=$(secret HOMELAB wan butter)
+            route=(-J "fbad@$gateway")
+            export NIX_SSHOPTS="''${NIX_SSHOPTS-} ''${route[*]}"
+          fi
+
+          if [ "$(ssh "''${route[@]}" "$target" cat /proc/sys/kernel/hostname)" != "$host" ]; then
             echo "the wan address for $host belongs to another box" >&2
             exit 1
           fi
